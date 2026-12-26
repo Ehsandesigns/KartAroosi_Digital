@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>کارت دعوت عروسی</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --gold: #d4af37;
+      --gold-light: #f3e5ab;
+      --gold-dark: #aa8220;
+      --glass-bg: rgba(20, 16, 12, 0.72);
+      --glass-border: rgba(212, 175, 55, 0.35);
+      --text-light: #fdfaf5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Vazirmatn', sans-serif;
+      background-color: #120e0a;
+      color: var(--text-light);
+    }
+
+    /* پس‌زمینه با افکت محو و بلور */
+    .bg-layer {
+      position: fixed;
+      inset: -15px;
+      background: url('Background.JPG') center center / cover no-repeat;
+      transform: scale(1.06);
+      filter: blur(0px) brightness(1);
+      transition: filter 2s ease, transform 2.5s ease;
+      z-index: 1;
+    }
+
+    .bg-layer.blurred {
+      filter: blur(8px) brightness(0.62);
+      transform: scale(1.1);
+    }
+
+    /* ذرات درخشان طلایی ملایم در پس‌زمینه */
+    .sparkles {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff8dc, var(--gold));
+      opacity: 0;
+      animation: floatSparkle 7s infinite ease-in-out;
+    }
+
+    @keyframes floatSparkle {
+      0%   { transform: translateY(100vh) scale(0.4); opacity: 0; }
+      25%  { opacity: 0.75; }
+      75%  { opacity: 0.5; }
+      100% { transform: translateY(-10vh) scale(1.1); opacity: 0; }
+    }
+
+    /* ظرف اصلی صحنه */
+    .stage {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    /* ====== بخش پاکت نامه سه‌بعدی ====== */
+    .envelope-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(120px) scale(0.85);
+      transition: opacity 1.1s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .envelope-wrapper.rise {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .envelope-wrapper.clickable {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .envelope-wrapper.hide {
+      opacity: 0;
+      transform: translateY(-40px) scale(0.82);
+      pointer-events: none;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .envelope-scene {
+      width: min(82vw, 340px);
+      aspect-ratio: 4 / 3;
+      perspective: 1200px;
+    }
+
+    .envelope-card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 1.4s cubic-bezier(0.4, 0.0, 0.2, 1);
+    }
+
+    .envelope-card.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .envelope-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .envelope-face img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.55));
+    }
+
+    .envelope-front {
+      transform: rotateY(180deg);
+    }
+
+    /* متن راهنما زیر پاکت */
+    .tap-hint {
+      margin-top: 26px;
+      padding: 11px 26px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      color: var(--gold-light);
+      font-size: 0.95rem;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .tap-hint.show {
+      opacity: 1;
+      transform: translateY(0);
+      animation: softPulse 2.2s infinite ease-in-out;
+    }
+
+    @keyframes softPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.35); }
+      50%      { transform: scale(1.04); box-shadow: 0 0 18px 4px rgba(212, 175, 55, 0.25); }
+    }
+
+    /* ====== بخش نمایش کارت دعوت ====== */
+    .card-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    .card-stage.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .invitation-card {
+      width: min(88vw, 400px);
+      max-height: 74vh;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      box-shadow:
+        0 24px 55px rgba(0, 0, 0, 0.65),
+        0 0 35px rgba(212, 175, 55, 0.2);
+      transform: translateY(90px) scale(0.72) rotateX(12deg);
+      opacity: 0;
+      transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 1s ease;
+    }
+
+    .card-stage.active .invitation-card {
+      transform: translateY(0) scale(1) rotateX(0deg);
+      opacity: 1;
+    }
+
+    .invitation-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 74vh;
+      object-fit: contain;
+      background: #1a1510;
+    }
+
+    /* دکمه مشاهده اطلاعات */
+    .info-btn {
+      margin-top: 22px;
+      padding: 13px 30px;
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.25), rgba(20, 16, 12, 0.85));
+      color: var(--gold-light);
+      font-family: 'Vazirmatn', sans-serif;
+      font-size: 0.96rem;
+      font-weight: 600;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+      cursor: pointer;
+    }
+
+    .info-btn.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .info-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* ====== پنل اطلاعات، تشکر و مسیریابی ====== */
+    .info-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(10, 8, 6, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+
+    .info-modal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .info-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, rgba(32, 25, 18, 0.97), rgba(18, 14, 10, 0.99));
+      border-top: 1.5px solid var(--gold);
+      border-radius: 26px 26px 0 0;
+      padding: 24px 20px 30px;
+      transform: translateY(100%);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 -14px 45px rgba(0, 0, 0, 0.65);
+    }
+
+    .info-modal.open .info-sheet {
+      transform: translateY(0);
+    }
+
+    .sheet-handle {
+      width: 44px;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(212, 175, 55, 0.45);
+      margin: 0 auto 18px;
+    }
+
+    .thanks-box {
+      text-align: center;
+      padding: 16px 14px;
+      border-radius: 16px;
+      background: rgba(212, 175, 55, 0.08);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      margin-bottom: 18px;
+    }
+
+    .thanks-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin-bottom: 8px;
+    }
+
+    .thanks-text {
+      font-size: 0.88rem;
+      line-height: 1.85;
+      color: #eae2d6;
+    }
+
+    .address-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    .section-label {
+      font-size: 0.82rem;
+      color: var(--gold);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .address-text {
+      font-size: 0.94rem;
+      line-height: 1.8;
+      color: #fff;
+      font-weight: 500;
+    }
+
+    /* دکمه‌های مسیریابی */
+    .map-title {
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--gold-light);
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
+
+    .map-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .map-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 12px 8px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      color: #fff;
+      font-family: 'Vazirmatn', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.25s ease, border-color 0.25s ease, transform 0.15s ease;
+    }
+
+    .map-btn:active {
+      transform: scale(0.95);
+    }
+
+    .map-btn.active {
+      background: rgba(212, 175, 55, 0.22);
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
+    .map-icon {
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+    }
+
+    .icon-balad { background: #1e88e5; }
+    .icon-neshan { background: #2962ff; }
+    .icon-google { background: #34a853; }
+
+    /* قاب نمایش نقشه */
+    .map-frame-container {
+      width: 100%;
+      height: 260px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: #14100c;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .map-frame-container.visible {
+      display: block;
+      animation: fadeInMap 0.4s ease;
+    }
+
+    .map-frame-container iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    @keyframes fadeInMap {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .close-sheet-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #ddd;
+      font-family: 'Vazirmatn', sans-serif;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .close-sheet-btn:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- آهنگ پس‌زمینه (بدون دکمه توقف) -->
+  <audio id="bgMusic" src="Sina Shabankhani - Amdan.mp3" autoplay loop playsinline></audio>
+
+  <!-- پس‌زمینه -->
+  <div class="bg-layer" id="bgLayer"></div>
+
+  <!-- ذرات طلایی -->
+  <div class="sparkles" id="sparkles"></div>
+
+  <!-- صحنه پاکت -->
+  <main class="stage">
+    <div class="envelope-wrapper" id="envelopeWrapper">
+      <div class="envelope-scene">
+        <div class="envelope-card" id="envelopeCard">
+          <!-- پشت پاکت -->
+          <div class="envelope-face envelope-back">
+            <img src="PoshtPakat.png" alt="پشت پاکت دعوت" />
+          </div>
+          <!-- جلوی پاکت -->
+          <div class="envelope-face envelope-front">
+            <img src="Pakat.png" alt="جلوی پاکت دعوت" />
+          </div>
+        </div>
+      </div>
+      <div class="tap-hint" id="tapHint">برای مشاهده کلیک کنید</div>
+    </div>
+  </main>
+
+  <!-- صحنه نمایش کارت -->
+  <section class="card-stage" id="cardStage">
+    <div class="invitation-card">
+      <img src="Kart.jpeg" alt="کارت دعوت عروسی" />
+    </div>
+    <button class="info-btn" id="infoBtn" type="button">برای مشاهده اطلاعات کلیک کنید</button>
+  </section>
+
+  <!-- پنل اطلاعات و مسیریابی -->
+  <div class="info-modal" id="infoModal">
+    <div class="info-sheet">
+      <div class="sheet-handle"></div>
+
+      <div class="thanks-box">
+        <div class="thanks-title">سپاس از حضور گرم شما</div>
+        <p class="thanks-text">
+          مهمانان عزیز و گرانقدر، حضور پرمهر شما در آغاز فصل جدید زندگی ما،
+          زیباترین هدیه و مایه افتخار و دلگرمی ماست.
+          بی‌صبرانه منتظر دیدار شما در این شب به‌یادماندنی هستیم.
+        </p>
+      </div>
+
+      <div class="address-box">
+        <div class="section-label">نشانی تالار</div>
+        <p class="address-text">
+          بابل، بعد از پل محمد حسن خان، کیلومتر 1 جاده قدیم بابل به آمل، تالار قصر آریا
+        </p>
+      </div>
+
+      <div class="map-title">برای مسیریابی، اپلیکیشن مورد نظر را انتخاب کنید:</div>
+
+      <div class="map-buttons">
+        <!-- بلد -->
+        <button class="map-btn" type="button" data-map="balad">
+          <span class="map-icon icon-balad">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/>
+              <circle cx="12" cy="11" r="2.2"/>
+            </svg>
+          </span>
+          <span>بلد</span>
+        </button>
+
+        <!-- نشان -->
+        <button class="map-btn" type="button" data-map="neshan">
+          <span class="map-icon icon-neshan">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+            </svg>
+          </span>
+          <span>نشان</span>
+        </button>
+
+        <!-- گوگل مپ -->
+        <button class="map-btn" type="button" data-map="google">
+          <span class="map-icon icon-google">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="10" r="3"/>
+              <path d="M12 2a8 8 0 0 0-8 8c0 5.4 8 12 8 12s8-6.6 8-12a8 8 0 0 0-8-8z"/>
+            </svg>
+          </span>
+          <span>گوگل مپ</span>
+        </button>
+      </div>
+
+      <!-- محل نمایش نقشه انتخاب‌شده -->
+      <div class="map-frame-container" id="mapFrameContainer"></div>
+
+      <button class="close-sheet-btn" id="closeSheetBtn" type="button">بازگشت به کارت دعوت</button>
+    </div>
+  </div>
+
+  <script>
+    const bgLayer = document.getElementById('bgLayer');
+    const envelopeWrapper = document.getElementById('envelopeWrapper');
+    const envelopeCard = document.getElementById('envelopeCard');
+    const tapHint = document.getElementById('tapHint');
+    const cardStage = document.getElementById('cardStage');
+    const infoBtn = document.getElementById('infoBtn');
+    const infoModal = document.getElementById('infoModal');
+    const closeSheetBtn = document.getElementById('closeSheetBtn');
+    const mapFrameContainer = document.getElementById('mapFrameContainer');
+    const mapButtons = document.querySelectorAll('.map-btn');
+    const bgMusic = document.getElementById('bgMusic');
+
+    // کدهای نقشه دقیقاً مطابق درخواست شما
+    const mapIframes = {
+      balad: `<iframe src="https://balad.ir/embed?p=1Fuphx62TR57mb" title="مشاهده «تالار قصر آریا» روی نقشه بلد" width="600" height="450" frameborder="0" style="border:0;" allowfullscreen="" aria-hidden="false" tabindex="0"></iframe>`,
+      neshan: `<iframe title="map-iframe" src="https://neshan.org/maps/iframe/places/a26501024de88c5cff9995db5953780a#c36.518-52.660-15z-0p/36.51756279879628/52.65462487301635" width="600" height="450" allowFullScreen loading="lazy"></iframe>`,
+      google: `<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3362.0399281762734!2d51.75463310000001!3d32.5784592!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3fbc466d278926b9%3A0xf098054b138f6c21!2z2KrYp9mE2KfYsSDZgti12LEg2KLYsduM2Kc!5e0!3m2!1sen!2suk!4v1798329090962!5m2!1sen!2suk" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>`
+    };
+
+    // تولید ذرات درخشان طلایی
+    const sparklesContainer = document.getElementById('sparkles');
+    for (let i = 0; i < 18; i++) {
+      const dot = document.createElement('span');
+      dot.className = 'sparkle';
+      dot.style.left = Math.random() * 100 + '%';
+      dot.style.animationDelay = (Math.random() * 7) + 's';
+      dot.style.animationDuration = (5 + Math.random() * 5) + 's';
+      sparklesContainer.appendChild(dot);
+    }
+
+    // پخش خودکار موزیک (و پشتیبانی از اولین لمس در مرورگرهای موبایل)
+    function startMusic() {
+      if (bgMusic.paused) {
+        bgMusic.play().catch(() => {});
+      }
+    }
+
+    window.addEventListener('load', () => {
+      startMusic();
+
+      // بلور شدن پس‌زمینه بلافاصله پس از باز شدن
+      setTimeout(() => {
+        bgLayer.classList.add('blurred');
+      }, 300);
+
+      // پس از 2 ثانیه پاکت (پشت پاکت) بالا می‌آید
+      setTimeout(() => {
+        envelopeWrapper.classList.add('rise');
+      }, 2000);
+
+      // چرخش پاکت به سمت جلو
+      setTimeout(() => {
+        envelopeCard.classList.add('flipped');
+      }, 3300);
+
+      // نمایش متن «برای مشاهده کلیک کنید» و فعال شدن کلیک
+      setTimeout(() => {
+        tapHint.classList.add('show');
+        envelopeWrapper.classList.add('clickable');
+      }, 4500);
+    });
+
+    // در صورت مسدود شدن autoplay توسط مرورگر گوشی، با اولین لمس صفحه موزیک شروع می‌شود
+    document.addEventListener('touchstart', startMusic, { once: true });
+    document.addEventListener('click', startMusic, { once: true });
+
+    // کلیک روی پاکت برای خروج کارت
+    envelopeWrapper.addEventListener('click', () => {
+      startMusic();
+      envelopeWrapper.classList.add('hide');
+
+      setTimeout(() => {
+        cardStage.classList.add('active');
+      }, 350);
+
+      setTimeout(() => {
+        infoBtn.classList.add('show');
+      }, 1300);
+    });
+
+    // باز کردن پنل اطلاعات
+    infoBtn.addEventListener('click', () => {
+      infoModal.classList.add('open');
+    });
+
+    // بستن پنل اطلاعات
+    closeSheetBtn.addEventListener('click', () => {
+      infoModal.classList.remove('open');
+    });
+
+    infoModal.addEventListener('click', (e) => {
+      if (e.target === infoModal) {
+        infoModal.classList.remove('open');
+      }
+    });
+
+    // انتخاب نقشه (بلد، نشان، گوگل)
+    mapButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        mapButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const selected = btn.getAttribute('data-map');
+        mapFrameContainer.innerHTML = mapIframes[selected];
+        mapFrameContainer.classList.add('visible');
+      });
+    });
+  </script>
+</body>
+</html>
